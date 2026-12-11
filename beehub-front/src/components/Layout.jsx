@@ -29,6 +29,11 @@ export default function Layout() {
                 <span>Employés</span>
               </NavLink>
             )}
+            {(user.role === 'ADMIN' || user.role === 'EMPLOYE') && (
+              <NavLink to="/calendrier" className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}>
+                <span>Calendrier</span>
+              </NavLink>
+            )}
             {user.role === 'EMPLOYE' && (
               <NavLink to="/mon-profil" className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}>
                 <span>Mon profil</span>

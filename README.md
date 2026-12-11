@@ -1,4 +1,4 @@
-# BeeHub API — Tâche 1 (BD + Auth) & Tâche 2 (Employés)
+# BeeHub API — Authentification, employés et calendrier
 
 ## Installation
 ```bash
@@ -26,8 +26,15 @@ Comptes de test (mot de passe `password123`) : admin@beehub.ma, samir@beehub.ma,
 | PUT | /api/employes/{id} | ADMIN | modifie (password/actif optionnels) |
 | DELETE | /api/employes/{id} | ADMIN | supprime (204) |
 | GET | /api/employes/me | EMPLOYE | ses propres infos |
+| GET | /api/evenements?from=YYYY-MM-DD&to=YYYY-MM-DD | ADMIN, EMPLOYE | événements et jours fériés qui chevauchent la période |
+| GET | /api/evenements/{id} | ADMIN, EMPLOYE | détail d’un événement ou jour férié |
+| POST | /api/evenements | ADMIN | ajoute un événement ou jour férié |
+| PUT/PATCH | /api/evenements/{id} | ADMIN | modifie une entrée du calendrier |
+| DELETE | /api/evenements/{id} | ADMIN | supprime une entrée du calendrier |
 
 Header sur les routes protégées : `Authorization: Bearer <jeton>`
+
+Les jours fériés marocains sont saisis manuellement par un administrateur. Les dates de début et de fin sont inclusives, et les entrées sont visibles dans le calendrier des administrateurs et des employés.
 
 ## Test rapide
 ```bash

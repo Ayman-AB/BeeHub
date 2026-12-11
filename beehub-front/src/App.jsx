@@ -5,6 +5,8 @@ import ProtectedRoute from './components/ProtectedRoute'
 import Login from './pages/Login'
 import Employes from './pages/Employes'
 import EmployeForm from './pages/EmployeForm'
+import Calendrier from './pages/Calendrier'
+import EvenementForm from './pages/EvenementForm'
 import MonProfil from './pages/MonProfil'
 
 // Après connexion, chaque rôle arrive sur "son" écran (US01 - CA1)
@@ -27,6 +29,9 @@ export default function App() {
       <Route path="/login" element={<Login />} />
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route path="/" element={<Home />} />
+        <Route path="/calendrier" element={<ProtectedRoute roles={['ADMIN', 'EMPLOYE']}><Calendrier /></ProtectedRoute>} />
+        <Route path="/calendrier/nouveau" element={<ProtectedRoute roles={['ADMIN']}><EvenementForm /></ProtectedRoute>} />
+        <Route path="/calendrier/:id/modifier" element={<ProtectedRoute roles={['ADMIN']}><EvenementForm /></ProtectedRoute>} />
         <Route path="/employes" element={<ProtectedRoute roles={['ADMIN']}><Employes /></ProtectedRoute>} />
         <Route path="/employes/new" element={<ProtectedRoute roles={['ADMIN']}><EmployeForm /></ProtectedRoute>} />
         <Route path="/employes/:id/edit" element={<ProtectedRoute roles={['ADMIN']}><EmployeForm /></ProtectedRoute>} />
