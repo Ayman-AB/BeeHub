@@ -1,0 +1,30 @@
+# Local environment and credentials
+**/.env
+**/.env.*
+!**/.env.example
+
+# Installed dependencies
+**/node_modules/
+**/vendor/
+
+# Generated frontend and Laravel artifacts
+**/dist/
+**/.vite/
+**/public/build/
+**/public/hot
+**/bootstrap/cache/*.php
+**/.phpunit.cache/
+**/.phpunit.result.cache
+**/storage/logs/*.log
+**/storage/framework/cache/data/**
+**/storage/framework/sessions/**
+**/storage/framework/views/**
+
+# Local tooling and operating-system files
+**/auth.json
+**/.DS_Store
+**/Thumbs.db
+**/npm-debug.log*
+**/yarn-debug.log*
+**/yarn-error.log*
+**/pnpm-debug.log*
