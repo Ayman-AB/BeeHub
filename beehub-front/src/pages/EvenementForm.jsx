@@ -94,7 +94,7 @@ export default function EvenementForm() {
         </div>
       </section>
 
-      <form className="form-card event-form" onSubmit={submit}>
+      <form className="form-card event-form" onSubmit={submit} noValidate>
         <div className="form-heading">
           <h2>Détails</h2>
           <p>Les champs suivis d’un astérisque (*) sont obligatoires. Les dates de début et de fin sont inclusives.</p>

@@ -5,22 +5,28 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
 {
     // POST /api/auth/login  (UC01 / US01)
     public function login(Request $request)
     {
-        $data = $request->validate([
+        $validator = Validator::make($request->only(['email', 'password']), [
             'email' => 'required|email',
             'password' => 'required|string',
         ]);
 
+        if ($validator->fails()) {
+            return $this->invalidCredentials();
+        }
+
+        $data = $validator->validated();
         $user = User::where('email', $data['email'])->first();
 
         // Même message si email inconnu, mot de passe faux ou compte désactivé (CA2)
         if (!$user || !$user->actif || !Hash::check($data['password'], $user->password)) {
-            return response()->json(['message' => 'Identifiants invalides'], 401);
+            return $this->invalidCredentials();
         }
 
         return response()->json([
@@ -28,6 +34,11 @@ class AuthController extends Controller
             'role' => $user->role->value,
             'utilisateur' => $user->only(['id', 'nom', 'prenom', 'email']),
         ]);
+    }
+
+    private function invalidCredentials()
+    {
+        return response()->json(['message' => 'Identifiants invalides'], 401);
     }
 
     // POST /api/auth/logout

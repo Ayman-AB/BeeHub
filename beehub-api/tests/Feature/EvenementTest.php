@@ -54,7 +54,77 @@ class EvenementTest extends TestCase
             'type' => 'EVENEMENT',
             'date_debut' => '2026-05-10',
             'date_fin' => '2026-05-09',
-        ])->assertUnprocessable()->assertJsonValidationErrors(['date_fin']);
+        ])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.date_fin.0', 'La date de fin doit être égale ou postérieure à la date de début.');
+    }
+
+    public function test_employee_sees_an_event_created_with_its_description(): void
+    {
+        $admin = $this->createUser(Role::ADMIN);
+        $created = $this->actingAs($admin, 'sanctum')
+            ->postJson('/api/evenements', [
+                'titre' => 'Réunion d’équipe',
+                'description' => 'Présentation des priorités du trimestre.',
+                'type' => 'EVENEMENT',
+                'date_debut' => '2026-07-14',
+                'date_fin' => '2026-07-14',
+            ])
+            ->assertCreated();
+
+        $employee = $this->createUser(Role::EMPLOYE);
+        $this->actingAs($employee, 'sanctum')
+            ->getJson('/api/evenements?from=2026-07-01&to=2026-07-31')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $created->json('id'))
+            ->assertJsonPath('data.0.description', 'Présentation des priorités du trimestre.');
+    }
+
+    public function test_employee_sees_an_event_update_on_the_next_calendar_request(): void
+    {
+        $event = Evenement::create([
+            'titre' => 'Ancien titre',
+            'description' => 'Ancienne description',
+            'type' => 'EVENEMENT',
+            'date_debut' => '2026-08-05',
+            'date_fin' => '2026-08-05',
+        ]);
+
+        $this->actingAs($this->createUser(Role::ADMIN), 'sanctum')
+            ->putJson("/api/evenements/{$event->id}", [
+                'titre' => 'Titre modifié',
+                'description' => 'Description mise à jour',
+            ])
+            ->assertOk();
+
+        $this->actingAs($this->createUser(Role::EMPLOYE), 'sanctum')
+            ->getJson('/api/evenements?from=2026-08-01&to=2026-08-31')
+            ->assertOk()
+            ->assertJsonPath('data.0.titre', 'Titre modifié')
+            ->assertJsonPath('data.0.description', 'Description mise à jour');
+    }
+
+    public function test_empty_title_and_invalid_date_format_return_clear_french_errors(): void
+    {
+        $admin = $this->createUser(Role::ADMIN);
+        $this->actingAs($admin, 'sanctum')
+            ->postJson('/api/evenements', [
+                'titre' => '',
+                'type' => 'EVENEMENT',
+                'date_debut' => '2026-09-10',
+                'date_fin' => '2026-09-10',
+            ])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.titre.0', 'Le titre est obligatoire.');
+
+        $this->postJson('/api/evenements', [
+            'titre' => 'Date invalide',
+            'type' => 'EVENEMENT',
+            'date_debut' => '2026-02-30',
+            'date_fin' => '2026-03-01',
+        ])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.date_debut.0', 'La date de début doit respecter le format AAAA-MM-JJ.');
     }
 
     public function test_employees_cannot_manage_events_and_suppliers_cannot_view_them(): void

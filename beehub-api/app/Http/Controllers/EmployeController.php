@@ -59,9 +59,9 @@ class EmployeController extends Controller
             'password' => 'required|string|min:8',
             'matricule' => 'required|string|max:50|unique:employes,matricule',
             'poste' => 'required|string|max:100',
-            'telephone' => 'nullable|string|max:30',
-            'date_embauche' => 'nullable|date',
-        ]);
+            'telephone' => 'required|string|max:30',
+            'date_embauche' => 'required|date_format:Y-m-d',
+        ], $this->validationMessages());
 
         $employe = DB::transaction(function () use ($data) {
             $user = User::create([
@@ -94,9 +94,9 @@ class EmployeController extends Controller
             'actif' => 'sometimes|boolean',
             'matricule' => ['sometimes', 'required', 'string', 'max:50', Rule::unique('employes', 'matricule')->ignore($employe->id)],
             'poste' => 'sometimes|required|string|max:100',
-            'telephone' => 'sometimes|nullable|string|max:30',
-            'date_embauche' => 'sometimes|nullable|date',
-        ]);
+            'telephone' => 'sometimes|required|string|max:30',
+            'date_embauche' => 'sometimes|required|date_format:Y-m-d',
+        ], $this->validationMessages());
 
         DB::transaction(function () use ($employe, $data) {
             $userData = collect($data)->only(['nom', 'prenom', 'email', 'actif'])->all();
@@ -123,5 +123,24 @@ class EmployeController extends Controller
         $employe = $request->user()->employe;
         abort_if(!$employe, 404, 'Fiche employé introuvable');
         return response()->json($this->format($employe));
+    }
+
+    private function validationMessages(): array
+    {
+        return [
+            'nom.required' => 'Le nom est obligatoire.',
+            'prenom.required' => 'Le prénom est obligatoire.',
+            'email.required' => 'L’adresse e-mail est obligatoire.',
+            'email.email' => 'L’adresse e-mail doit être valide.',
+            'email.unique' => 'Cette adresse e-mail est déjà utilisée.',
+            'password.required' => 'Le mot de passe est obligatoire.',
+            'password.min' => 'Le mot de passe doit contenir au moins :min caractères.',
+            'matricule.required' => 'Le matricule est obligatoire.',
+            'matricule.unique' => 'Ce matricule est déjà utilisé.',
+            'poste.required' => 'Le poste est obligatoire.',
+            'telephone.required' => 'Le téléphone est obligatoire.',
+            'date_embauche.required' => 'La date d’embauche est obligatoire.',
+            'date_embauche.date_format' => 'La date d’embauche doit respecter le format AAAA-MM-JJ.',
+        ];
     }
 }

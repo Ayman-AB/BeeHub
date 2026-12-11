@@ -36,6 +36,10 @@ Header sur les routes protégées : `Authorization: Bearer <jeton>`
 
 Les jours fériés marocains sont saisis manuellement par un administrateur. Les dates de début et de fin sont inclusives, et les entrées sont visibles dans le calendrier des administrateurs et des employés.
 
+Pour créer une entrée, `titre`, `type`, `date_debut` et `date_fin` sont obligatoires. La description est facultative. Les dates utilisent le format `YYYY-MM-DD`; les erreurs de titre et de date sont renvoyées avec un message explicite en français.
+
+Pour créer une fiche employé, `nom`, `prenom`, `email`, `password`, `matricule`, `poste`, `telephone` et `date_embauche` sont obligatoires. Les erreurs de validation sont renvoyées avec un message explicite en français.
+
 ## Test rapide
 ```bash
 curl -X POST localhost:8000/api/auth/login -H "Accept: application/json" \

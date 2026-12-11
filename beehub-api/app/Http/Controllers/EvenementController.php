@@ -38,7 +38,7 @@ class EvenementController extends Controller
             'type' => ['required', Rule::enum(EvenementType::class)],
             'date_debut' => 'required|date_format:Y-m-d',
             'date_fin' => 'required|date_format:Y-m-d|after_or_equal:date_debut',
-        ]);
+        ], $this->validationMessages(), $this->validationAttributes());
 
         return response()->json(Evenement::create($data), 201);
     }
@@ -56,7 +56,7 @@ class EvenementController extends Controller
             'type' => ['sometimes', 'required', Rule::enum(EvenementType::class)],
             'date_debut' => 'sometimes|required|date_format:Y-m-d',
             'date_fin' => 'sometimes|required|date_format:Y-m-d',
-        ]);
+        ], $this->validationMessages(), $this->validationAttributes());
 
         $start = $data['date_debut'] ?? $evenement->date_debut->toDateString();
         $end = $data['date_fin'] ?? $evenement->date_fin->toDateString();
@@ -77,5 +77,29 @@ class EvenementController extends Controller
         $evenement->delete();
 
         return response()->json(null, 204);
+    }
+
+    private function validationMessages(): array
+    {
+        return [
+            'titre.required' => 'Le titre est obligatoire.',
+            'type.required' => 'Le type est obligatoire.',
+            'type.enum' => 'Le type doit être un événement ou un jour férié.',
+            'date_debut.required' => 'La date de début est obligatoire.',
+            'date_debut.date_format' => 'La date de début doit respecter le format AAAA-MM-JJ.',
+            'date_fin.required' => 'La date de fin est obligatoire.',
+            'date_fin.date_format' => 'La date de fin doit respecter le format AAAA-MM-JJ.',
+            'date_fin.after_or_equal' => 'La date de fin doit être égale ou postérieure à la date de début.',
+        ];
+    }
+
+    private function validationAttributes(): array
+    {
+        return [
+            'titre' => 'titre',
+            'type' => 'type',
+            'date_debut' => 'date de début',
+            'date_fin' => 'date de fin',
+        ];
     }
 }

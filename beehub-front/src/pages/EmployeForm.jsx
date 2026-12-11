@@ -62,7 +62,7 @@ export default function EmployeForm() {
           <p>{isEdit ? 'Mettez à jour le compte et la fiche de cet employé.' : 'Créez un compte de connexion et renseignez la fiche de l’employé.'}</p>
         </div>
       </section>
-      <form onSubmit={onSubmit} className="form-card">
+      <form onSubmit={onSubmit} className="form-card" noValidate>
         <div className="form-heading">
           <h2>Compte et fiche employé</h2>
           <p>Les champs suivis d’un astérisque (*) sont obligatoires.</p>
@@ -76,8 +76,8 @@ export default function EmployeForm() {
           {field('password', isEdit ? 'Nouveau mot de passe' : 'Mot de passe (8 caractères minimum)', 'password', !isEdit)}
           {field('matricule', 'Matricule')}
           {field('poste', 'Poste')}
-          {field('telephone', 'Téléphone', 'text', false)}
-          {field('date_embauche', "Date d'embauche", 'date', false)}
+          {field('telephone', 'Téléphone')}
+          {field('date_embauche', "Date d'embauche", 'date')}
         </div>
 
       {isEdit && (

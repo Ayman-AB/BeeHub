@@ -33,7 +33,7 @@ export default function Login() {
         <Link to="/login" className="login-brand">BeeHub<span>Portail de gestion</span></Link>
       </header>
       <main className="login-main">
-        <form onSubmit={onSubmit} className="login-card">
+        <form onSubmit={onSubmit} className="login-card" noValidate>
           <div className="login-card-heading">
             <p className="eyebrow">Accès à votre compte</p>
             <h1>Connexion</h1>
