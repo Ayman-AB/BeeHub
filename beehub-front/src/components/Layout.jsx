@@ -34,6 +34,11 @@ export default function Layout() {
                 <span>Demandes de congé</span>
               </NavLink>
             )}
+            {user.role === 'ADMIN' && (
+              <NavLink to="/suivi-commandes" className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}>
+                <span>Suivi des commandes</span>
+              </NavLink>
+            )}
             {(user.role === 'ADMIN' || user.role === 'EMPLOYE') && (
               <NavLink to="/calendrier" className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}>
                 <span>Calendrier</span>
@@ -46,7 +51,7 @@ export default function Layout() {
             )}
             {(user.role === 'ADMIN' || user.role === 'FOURNISSEUR') && (
               <NavLink to="/stocks" className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}>
-                <span>Stock produits</span>
+                <span>{user.role === 'ADMIN' ? 'Produits & stock' : 'Stock produits'}</span>
               </NavLink>
             )}
             {user.role === 'EMPLOYE' && (

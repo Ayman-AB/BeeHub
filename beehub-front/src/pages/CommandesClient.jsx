@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useAuth } from '../AuthContext'
 import { api } from '../api'
 import './CommandeClient.css'
 
@@ -23,6 +24,8 @@ function formatDate(value) {
 }
 
 export default function CommandesClient() {
+  const { user } = useAuth()
+  const isAdmin = user?.role === 'ADMIN'
   const location = useLocation()
   const [orders, setOrders] = useState([])
   const [meta, setMeta] = useState({ page: 1, last_page: 1, total: 0 })
@@ -340,19 +343,21 @@ export default function CommandesClient() {
               <span className={`order-status order-status-${selectedOrder.statut.toLowerCase()}`}>
                 Statut : {STATUS_LABELS[selectedOrder.statut] || selectedOrder.statut}
               </span>
-              <div className="order-status-actions">
-                {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    disabled={updatingStatus || selectedOrder.statut === value}
-                    onClick={() => changeStatus(selectedOrder.id, value)}
-                    className="pagination-button"
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+              {isAdmin && (
+                <div className="order-status-actions">
+                  {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      disabled={updatingStatus || selectedOrder.statut === value}
+                      onClick={() => changeStatus(selectedOrder.id, value)}
+                      className="pagination-button"
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         </div>

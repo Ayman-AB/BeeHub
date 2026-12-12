@@ -157,6 +157,19 @@ class CommandeClientTest extends TestCase
             ])
             ->assertOk()
             ->assertJsonPath('statut', StatutCommandeClient::CONFIRMEE->value);
+
+        $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/commandes-client?statut=CONFIRMEE')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('meta.counts.CONFIRMEE', 1)
+            ->assertJsonPath('meta.counts.EN_ATTENTE', 0);
+
+        $this->actingAs($employee, 'sanctum')
+            ->patchJson("/api/commandes-client/{$orderId}/statut", [
+                'statut' => StatutCommandeClient::LIVREE->value,
+            ])
+            ->assertForbidden();
     }
 
     public function test_new_orders_are_first_and_status_filter_returns_only_matching_orders(): void
