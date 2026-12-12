@@ -3,7 +3,7 @@ import { api } from '../api'
 import './CommandeClient.css'
 
 const STATUS_LABELS = {
-  EN_ATTENTE: 'En attente',
+  EN_ATTENTE: 'Nouvelle',
   CONFIRMEE: 'Confirmée',
   LIVREE: 'Livrée',
   ANNULEE: 'Annulée',
@@ -208,11 +208,12 @@ export default function SuiviCommandesAdmin() {
                 return (
                   <tr key={order.id}>
                     <td className="employee-code">{order.reference}</td>
-                    <td className="employee-name">
+                    <td className="employee-name order-client-cell">
                       {order.client_nom}
-                      <span>
-                        {order.client_telephone}
-                        {order.client_ville ? ` · ${order.client_ville}` : ''}
+                      <span>{order.client_telephone}</span>
+                      <span className="order-client-address">
+                        {order.client_adresse}
+                        {order.client_ville ? `, ${order.client_ville}` : ''}
                       </span>
                     </td>
                     <td>{articleCount} {articleCount > 1 ? 'articles' : 'article'} ({order.lignes.length} réf.)</td>

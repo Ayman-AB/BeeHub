@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Role;
 use App\Enums\StatutCommandeClient;
 use App\Models\CommandeClient;
 use App\Models\Produit;
@@ -21,6 +22,10 @@ class CommandeClientController extends Controller
             ->orderByDesc('created_at')
             ->orderByDesc('id');
 
+        if ($request->user()->role === Role::EMPLOYE) {
+            $query->where('user_id', $request->user()->id);
+        }
+
         if ($search = trim((string) $request->query('search', ''))) {
             $query->where(fn ($q) => $q
                 ->where('reference', 'like', "%{$search}%")
@@ -38,7 +43,12 @@ class CommandeClientController extends Controller
 
         $page = $query->paginate(15);
 
-        $rawCounts = CommandeClient::query()
+        $countQuery = CommandeClient::query();
+        if ($request->user()->role === Role::EMPLOYE) {
+            $countQuery->where('user_id', $request->user()->id);
+        }
+
+        $rawCounts = $countQuery
             ->selectRaw('statut, COUNT(*) as aggregate')
             ->groupBy('statut')
             ->pluck('aggregate', 'statut');
@@ -58,8 +68,13 @@ class CommandeClientController extends Controller
         ]);
     }
 
-    public function show(CommandeClient $commandeClient)
+    public function show(Request $request, CommandeClient $commandeClient)
     {
+        abort_if(
+            $request->user()->role === Role::EMPLOYE && $commandeClient->user_id !== $request->user()->id,
+            404
+        );
+
         return response()->json($this->format($commandeClient->load(['lignes', 'user'])));
     }
 

@@ -213,6 +213,49 @@ class CommandeClientTest extends TestCase
             ->assertJsonPath('data.0.id', $newOrder->json('id'));
     }
 
+    public function test_employee_only_lists_and_opens_orders_they_recorded(): void
+    {
+        $produit = $this->createProduit('PRD-001', 'Miel de jujubier', 240.00, true);
+        $creator = $this->createUser(Role::EMPLOYE, 'creator@example.test');
+        $otherEmployee = $this->createUser(Role::EMPLOYE, 'other@example.test');
+        $admin = $this->createUser(Role::ADMIN, 'admin@example.test');
+
+        $order = $this->actingAs($creator, 'sanctum')
+            ->postJson('/api/commandes-client', [
+                'client_nom' => 'Client privé',
+                'client_telephone' => '0600000001',
+                'client_adresse' => 'Adresse privée',
+                'lignes' => [['produit_id' => $produit->id, 'quantite' => 1]],
+            ])
+            ->assertCreated();
+
+        $this->actingAs($creator, 'sanctum')
+            ->getJson('/api/commandes-client')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $order->json('id'));
+
+        $this->getJson("/api/commandes-client/{$order->json('id')}")
+            ->assertOk()
+            ->assertJsonPath('client_adresse', 'Adresse privée');
+
+        $this->actingAs($otherEmployee, 'sanctum')
+            ->getJson('/api/commandes-client')
+            ->assertOk()
+            ->assertJsonCount(0, 'data')
+            ->assertJsonPath('meta.total', 0)
+            ->assertJsonPath('meta.counts.EN_ATTENTE', 0);
+
+        $this->getJson("/api/commandes-client/{$order->json('id')}")
+            ->assertNotFound();
+
+        $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/commandes-client')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.client_adresse', 'Adresse privée');
+    }
+
     public function test_supplier_and_guests_cannot_access_client_orders(): void
     {
         $this->getJson('/api/commandes-client')->assertUnauthorized();
