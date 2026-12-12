@@ -1,0 +1,63 @@
+PHPUnit 12.5.48 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.21
+Configuration: C:\BEEHUB\beehub-api\phpunit.xml
+
+.F.FFFFF......................................                    46 / 46 (100%)
+
+Time: 00:01.503, Memory: 56.00 MB
+
+There were 6 failures:
+
+1) Tests\Feature\AnomaliesT12Test::test_a1_stock_is_decremented_after_order_creation
+Failed asserting that 10 is identical to 7.
+
+C:\BEEHUB\beehub-api\tests\Feature\AnomaliesT12Test.php:46
+
+2) Tests\Feature\AnomaliesT12Test::test_a1_a3_cancel_restores_stock_and_further_transition_returns_409
+Failed asserting that 10 is identical to 7.
+
+C:\BEEHUB\beehub-api\tests\Feature\AnomaliesT12Test.php:99
+
+3) Tests\Feature\AnomaliesT12Test::test_a2_token_of_deactivated_account_is_rejected
+Failed asserting that null is not null.
+
+C:\BEEHUB\beehub-api\tests\Feature\AnomaliesT12Test.php:144
+
+4) Tests\Feature\AnomaliesT12Test::test_a3_forbidden_status_transitions_return_409
+Expected response status code [409] but received 200.
+Failed asserting that 200 is identical to 409.
+
+C:\BEEHUB\beehub-api\vendor\laravel\framework\src\Illuminate\Testing\TestResponseAssert.php:46
+C:\BEEHUB\beehub-api\vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:183
+C:\BEEHUB\beehub-api\tests\Feature\AnomaliesT12Test.php:207
+
+5) Tests\Feature\AnomaliesT12Test::test_a3_cancelled_order_is_a_final_state
+Expected response status code [409] but received 200.
+Failed asserting that 200 is identical to 409.
+
+C:\BEEHUB\beehub-api\vendor\laravel\framework\src\Illuminate\Testing\TestResponseAssert.php:46
+C:\BEEHUB\beehub-api\vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:183
+C:\BEEHUB\beehub-api\tests\Feature\AnomaliesT12Test.php:241
+
+6) Tests\Feature\AnomaliesT12Test::test_a4_invalid_stock_quantities_are_rejected_with_422_and_explicit_message
+Expected response status code [422] but received 400.
+Failed asserting that 400 is identical to 422.
+
+The following errors occurred during the last request:
+
+{
+    "message": "La quantité en stock ne peut pas être négative.",
+    "errors": {
+        "stock": [
+            "La quantité en stock ne peut pas être négative."
+        ]
+    }
+}
+
+C:\BEEHUB\beehub-api\vendor\laravel\framework\src\Illuminate\Testing\TestResponseAssert.php:46
+C:\BEEHUB\beehub-api\vendor\laravel\framework\src\Illuminate\Testing\TestResponse.php:183
+C:\BEEHUB\beehub-api\tests\Feature\AnomaliesT12Test.php:270
+
+FAILURES!
+Tests: 46, Assertions: 264, Failures: 6.

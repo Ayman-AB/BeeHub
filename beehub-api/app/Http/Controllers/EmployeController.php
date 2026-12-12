@@ -105,6 +105,11 @@ class EmployeController extends Controller
             }
             $employe->user->update($userData);
             $employe->update(collect($data)->only(['matricule', 'poste', 'telephone', 'date_embauche'])->all());
+
+            // Revoquer tous les jetons si le compte vient d'etre desactive
+            if (isset($data['actif']) && $data['actif'] === false) {
+                $employe->user->tokens()->delete();
+            }
         });
 
         return response()->json($this->format($employe->fresh('user')));

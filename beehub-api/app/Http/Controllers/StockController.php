@@ -68,8 +68,8 @@ class StockController extends Controller
     {
         return response()->json([
             'message' => $message,
-            'errors' => ['stock' => [$message]],
-        ], 400);
+            'errors'  => ['stock' => [$message]],
+        ], 422);
     }
 
     private function format(Produit $produit): array

@@ -8,12 +8,14 @@ use App\Http\Controllers\EvenementController;
 use App\Http\Controllers\EmployeController;
 use App\Http\Controllers\ProduitController;
 use App\Http\Controllers\StockController;
+use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 Route::get('/catalogue', [CatalogueController::class, 'index']);
 
-Route::middleware('auth:sanctum')->group(function () {
+// Toutes les routes authentifiees verifient aussi que le compte est actif
+Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/me', [AuthController::class, 'me']);
 
@@ -41,15 +43,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::patch('/demandes-conge/{demandeConge}', [DemandeCongeController::class, 'decide']);
     });
 
-    // Employé : ses propres infos (doit être déclaré avant la resource)
+    // Employe : ses propres infos (doit etre declare avant la resource)
     Route::get('/employes/me', [EmployeController::class, 'me'])->middleware('role:EMPLOYE');
 
-    // Admin : CRUD employés
+    // Admin : CRUD employes
     Route::middleware('role:ADMIN')->group(function () {
         Route::apiResource('employes', EmployeController::class);
     });
 
-    // Admin & Employé : catalogue produits et commandes client
+    // Admin & Employe : catalogue produits et commandes client
     Route::middleware('role:ADMIN,EMPLOYE')->group(function () {
         Route::get('/produits', [ProduitController::class, 'index']);
         Route::get('/commandes-client', [CommandeClientController::class, 'index']);
@@ -57,12 +59,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/commandes-client/{commandeClient}', [CommandeClientController::class, 'show']);
     });
 
-    // Admin : mise à jour du statut des commandes reçues (T11)
+    // Admin : mise a jour du statut des commandes
     Route::middleware('role:ADMIN')->group(function () {
         Route::patch('/commandes-client/{commandeClient}/statut', [CommandeClientController::class, 'updateStatut']);
     });
 
-    // Admin & Fournisseur : consultation des stocks ; Admin : mise à jour + ajout/suppression produits
+    // Admin & Fournisseur : consultation des stocks ; Admin : mise a jour + ajout/suppression produits
     Route::middleware('role:ADMIN,FOURNISSEUR')->group(function () {
         Route::get('/stocks', [StockController::class, 'index']);
     });

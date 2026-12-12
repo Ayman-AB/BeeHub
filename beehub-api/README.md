@@ -1,58 +1,160 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# BeeHub API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+API REST Laravel 13 pour la gestion interne BeeHub (employés, congés, événements, produits, stocks, commandes client).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Installation
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Prérequis
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.3+
+- Composer 2+
+- Node.js 20+ (optionnel, pour le front)
 
-## Learning Laravel
+> Le projet utilise **SQLite** par défaut. Aucune installation de MySQL ou PostgreSQL n'est nécessaire.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Étapes
 
 ```bash
-composer require laravel/boost --dev
+# 1. Cloner le dépôt
+git clone <url> && cd beehub-api
 
-php artisan boost:install
+# 2. Installer les dépendances PHP
+composer install
+
+# 3. Copier et configurer l'environnement
+cp .env.example .env
+php artisan key:generate
+
+# 4. Créer la base SQLite et exécuter les migrations
+touch database/database.sqlite
+php artisan migrate --seed
+
+# 5. Lancer le serveur de développement
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+L'API est disponible sur `http://localhost:8000/api`.
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Tests
 
-## Code of Conduct
+```bash
+php artisan test
+# ou directement :
+php vendor/bin/phpunit
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## Authentification
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+L'API utilise **Laravel Sanctum** (jetons Bearer). Les jetons expirent après 8 heures.
 
-## License
+| Rôle        | Valeur enum  |
+|-------------|--------------|
+| Admin        | `ADMIN`      |
+| Employé      | `EMPLOYE`    |
+| Fournisseur  | `FOURNISSEUR`|
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```
+POST /api/auth/login    { email, password }  → { token, role, ... }
+POST /api/auth/logout
+GET  /api/auth/me
+```
+
+---
+
+## Routes
+
+### Authentification
+
+| Méthode | Route              | Rôles    | Description              |
+|---------|--------------------|----------|--------------------------|
+| POST    | /api/auth/login    | Public   | Connexion                |
+| POST    | /api/auth/logout   | Tous     | Déconnexion              |
+| GET     | /api/auth/me       | Tous     | Profil connecté          |
+
+### Catalogue (public)
+
+| Méthode | Route          | Rôles  | Description               |
+|---------|----------------|--------|---------------------------|
+| GET     | /api/catalogue | Public | Produits actifs           |
+
+### Employés
+
+| Méthode | Route                   | Rôles         | Description              |
+|---------|-------------------------|---------------|--------------------------|
+| GET     | /api/employes           | ADMIN         | Liste paginée            |
+| POST    | /api/employes           | ADMIN         | Créer un employé         |
+| GET     | /api/employes/{id}      | ADMIN         | Détail                   |
+| PUT     | /api/employes/{id}      | ADMIN         | Modifier                 |
+| DELETE  | /api/employes/{id}      | ADMIN         | Supprimer                |
+| GET     | /api/employes/me        | EMPLOYE       | Ses propres infos        |
+
+### Événements
+
+| Méthode | Route                    | Rôles              | Description      |
+|---------|--------------------------|--------------------|------------------|
+| GET     | /api/evenements          | ADMIN, EMPLOYE     | Liste            |
+| POST    | /api/evenements          | ADMIN              | Créer            |
+| GET     | /api/evenements/{id}     | ADMIN, EMPLOYE     | Détail           |
+| PUT     | /api/evenements/{id}     | ADMIN              | Modifier         |
+| DELETE  | /api/evenements/{id}     | ADMIN              | Supprimer        |
+
+### Demandes de congé
+
+| Méthode | Route                          | Rôles          | Description           |
+|---------|--------------------------------|----------------|-----------------------|
+| GET     | /api/demandes-conge            | ADMIN, EMPLOYE | Liste                 |
+| POST    | /api/demandes-conge            | EMPLOYE        | Soumettre             |
+| PATCH   | /api/demandes-conge/{id}       | ADMIN          | Accepter / Refuser    |
+
+### Produits (admin)
+
+| Méthode | Route                | Rôles         | Description              |
+|---------|----------------------|---------------|--------------------------|
+| GET     | /api/produits        | ADMIN, EMPLOYE| Liste des produits actifs|
+| POST    | /api/produits        | ADMIN         | Créer un produit         |
+| DELETE  | /api/produits/{id}   | ADMIN         | Archiver (soft delete)   |
+
+### Stocks
+
+| Méthode | Route                | Rôles              | Description              |
+|---------|----------------------|--------------------|--------------------------|
+| GET     | /api/stocks          | ADMIN, FOURNISSEUR | Consulter les stocks     |
+| PATCH   | /api/stocks/{id}     | ADMIN              | Mettre à jour le stock   |
+
+### Commandes client
+
+| Méthode | Route                                  | Rôles          | Description                    |
+|---------|----------------------------------------|----------------|--------------------------------|
+| GET     | /api/commandes-client                  | ADMIN, EMPLOYE | Liste paginée + compteurs      |
+| POST    | /api/commandes-client                  | ADMIN, EMPLOYE | Créer une commande             |
+| GET     | /api/commandes-client/{id}             | ADMIN, EMPLOYE | Détail                         |
+| PATCH   | /api/commandes-client/{id}/statut      | ADMIN          | Changer le statut              |
+
+#### Statuts et transitions autorisées
+
+```
+EN_ATTENTE → CONFIRMEE → LIVREE
+EN_ATTENTE → ANNULEE
+CONFIRMEE  → ANNULEE
+```
+
+LIVREE et ANNULEE sont des **états finaux** : toute tentative de transition depuis ces états retourne `409 Conflict`.
+
+**Règles de stock :**
+- La décrémentation du stock se fait à la **création** de la commande.
+- Le passage à **ANNULEE** réintègre les quantités de chaque ligne dans le stock.
+- Le passage à CONFIRMEE ou LIVREE ne modifie pas le stock (déjà retiré à la création).
+- La réintégration et le changement de statut s'exécutent dans la même transaction.
+- Une commande ANNULEE ne peut plus changer de statut (409) — la réintégration ne peut donc jamais s'exécuter deux fois.
+
+---
+
+## Licence
+
+MIT
