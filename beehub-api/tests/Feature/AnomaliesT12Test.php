@@ -134,17 +134,17 @@ class AnomaliesT12Test extends TestCase
         $employee = $this->createUser(Role::EMPLOYE, 'emp2@example.test');
         $admin    = $this->createUser(Role::ADMIN, 'admin2@example.test');
 
-        // L'employé se connecte → obtient un jeton
+        // L'employé se connecte → obtient un jeton via l'API login (pas actingAs)
         $loginResponse = $this->postJson('/api/auth/login', [
             'email'    => 'emp2@example.test',
             'password' => 'password123',
         ])->assertOk();
 
-        $token = $loginResponse->json('token');
+        $token = $loginResponse->json('jeton');
         $this->assertNotNull($token);
 
-        // Le jeton fonctionne avant désactivation
-        $this->withToken($token)
+        // Le jeton fonctionne avant désactivation (sans actingAs pour ne pas polluer le guard)
+        $this->withHeaders(['Authorization' => "Bearer {$token}"])
             ->getJson('/api/auth/me')
             ->assertOk();
 
@@ -160,8 +160,11 @@ class AnomaliesT12Test extends TestCase
             ->putJson("/api/employes/{$employe->id}", ['actif' => false])
             ->assertOk();
 
-        // Le même jeton doit maintenant être rejeté (401 ou 403)
-        $this->withToken($token)
+        // Reinitialiser actingAs pour ne pas polluer la requete suivante
+        $this->app['auth']->forgetGuards();
+
+        // Le même jeton doit maintenant être rejeté (401)
+        $this->withHeaders(['Authorization' => "Bearer {$token}"])
             ->getJson('/api/auth/me')
             ->assertStatus(401);
     }
