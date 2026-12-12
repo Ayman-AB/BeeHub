@@ -3,6 +3,15 @@ import { useAuth } from '../AuthContext'
 import { api } from '../api'
 import './StockProduits.css'
 
+const EMPTY_PRODUCT = {
+  reference: '',
+  nom: '',
+  unite: '',
+  prix_unitaire: '',
+  stock: '0',
+  description: '',
+}
+
 function formatPrice(value) {
   return `${Number(value || 0).toFixed(2)} MAD`
 }
@@ -15,9 +24,16 @@ export default function StockProduits() {
   const [rowErrors, setRowErrors] = useState({})
   const [rowSuccess, setRowSuccess] = useState({})
   const [savingId, setSavingId] = useState(null)
+  const [deletingId, setDeletingId] = useState(null)
   const [search, setSearch] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [banner, setBanner] = useState('')
+
+  const [isAddOpen, setIsAddOpen] = useState(false)
+  const [newProduct, setNewProduct] = useState(EMPTY_PRODUCT)
+  const [formErrors, setFormErrors] = useState({})
+  const [creating, setCreating] = useState(false)
 
   const loadStocks = useCallback(() => {
     setLoading(true)
@@ -38,6 +54,15 @@ export default function StockProduits() {
   useEffect(() => {
     loadStocks()
   }, [loadStocks])
+
+  useEffect(() => {
+    if (!isAddOpen) return undefined
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !creating) setIsAddOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [isAddOpen, creating])
 
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLowerCase()
@@ -77,22 +102,100 @@ export default function StockProduits() {
     }
   }
 
+  async function createProduct(event) {
+    event.preventDefault()
+    setFormErrors({})
+    setError('')
+    setCreating(true)
+
+    try {
+      const created = await api('/produits', {
+        method: 'POST',
+        body: {
+          reference: newProduct.reference || null,
+          nom: newProduct.nom,
+          unite: newProduct.unite,
+          prix_unitaire: newProduct.prix_unitaire,
+          stock: newProduct.stock,
+          description: newProduct.description || null,
+        },
+      })
+
+      const formatted = {
+        ...created,
+        disponible: created.stock > 0,
+      }
+
+      setProducts((prev) => [...prev, formatted].sort((a, b) => a.nom.localeCompare(b.nom)))
+      setDrafts((prev) => ({ ...prev, [created.id]: String(created.stock) }))
+      setNewProduct(EMPTY_PRODUCT)
+      setIsAddOpen(false)
+      setBanner(`Produit « ${created.nom} » (${created.reference}) ajouté avec succès.`)
+    } catch (err) {
+      if (err.status === 422) {
+        setFormErrors(err.errors || {})
+      } else {
+        setError(err.message)
+      }
+    } finally {
+      setCreating(false)
+    }
+  }
+
+  async function deleteProduct(product) {
+    if (!window.confirm(`Supprimer le produit « ${product.nom} » (${product.reference}) ?`)) return
+
+    setError('')
+    setBanner('')
+    setDeletingId(product.id)
+
+    try {
+      await api(`/produits/${product.id}`, { method: 'DELETE' })
+      setProducts((prev) => prev.filter((item) => item.id !== product.id))
+      setBanner(`Produit « ${product.nom} » supprimé.`)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setDeletingId(null)
+    }
+  }
+
+  const formFieldError = (name) =>
+    formErrors[name] && <p className="field-error">{formErrors[name][0]}</p>
+
   return (
     <div>
       <section className="page-heading">
         <div>
           <p className="eyebrow">{isAdmin ? 'Administration / Inventaire' : 'Espace fournisseur / Inventaire'}</p>
-          <h1>Stock des produits</h1>
+          <h1>{isAdmin ? 'Produits et stock' : 'Stock des produits'}</h1>
           <p>
             {isAdmin
-              ? 'Consultez et mettez à jour les quantités en stock pour chaque produit.'
+              ? 'Ajoutez ou supprimez des produits et mettez à jour les quantités en stock.'
               : 'Consultez en temps réel les quantités en stock disponibles chez BeeHub.'}
           </p>
         </div>
-        <button type="button" onClick={loadStocks} className="button-secondary">
-          Actualiser
-        </button>
+        <div className="order-toolbar-controls">
+          <button type="button" onClick={loadStocks} className="button-secondary">
+            Actualiser
+          </button>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => {
+                setFormErrors({})
+                setNewProduct(EMPTY_PRODUCT)
+                setIsAddOpen(true)
+              }}
+              className="button-primary"
+            >
+              Ajouter un produit
+            </button>
+          )}
+        </div>
       </section>
+
+      {banner && <p className="alert-success" role="status">{banner}</p>}
 
       <div className="stock-summary-row">
         <div className="metric-card">
@@ -138,6 +241,7 @@ export default function StockProduits() {
                 <th scope="col">Quantité en stock</th>
                 <th scope="col">Disponibilité</th>
                 {isAdmin && <th scope="col">Mettre à jour</th>}
+                {isAdmin && <th scope="col"><span className="sr-only">Actions</span></th>}
               </tr>
             </thead>
             <tbody>
@@ -191,24 +295,181 @@ export default function StockProduits() {
                       )}
                     </td>
                   )}
+                  {isAdmin && (
+                    <td>
+                      <div className="row-actions">
+                        <button
+                          type="button"
+                          disabled={deletingId === product.id}
+                          onClick={() => deleteProduct(product)}
+                          className="button-danger"
+                        >
+                          {deletingId === product.id ? 'Suppression...' : 'Supprimer'}
+                        </button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
               {!loading && filteredProducts.length === 0 && (
                 <tr>
-                  <td colSpan={isAdmin ? 6 : 5} className="empty-state">
+                  <td colSpan={isAdmin ? 7 : 5} className="empty-state">
                     {search ? 'Aucun produit ne correspond à votre recherche.' : 'Aucun produit enregistré.'}
                   </td>
                 </tr>
               )}
               {loading && (
                 <tr>
-                  <td colSpan={isAdmin ? 6 : 5} className="empty-state">Chargement du stock...</td>
+                  <td colSpan={isAdmin ? 7 : 5} className="empty-state">Chargement du stock...</td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
       </section>
+
+      {isAdmin && isAddOpen && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !creating) setIsAddOpen(false)
+          }}
+        >
+          <section
+            className="modal-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="add-product-title"
+          >
+            <div className="modal-heading">
+              <div>
+                <h2 id="add-product-title">Ajouter un produit</h2>
+                <p>Créez un nouveau produit disponible dans le catalogue et la gestion des commandes.</p>
+              </div>
+              <button
+                type="button"
+                className="button-secondary"
+                disabled={creating}
+                onClick={() => setIsAddOpen(false)}
+              >
+                Fermer
+              </button>
+            </div>
+
+            <form onSubmit={createProduct} noValidate>
+              <div className="form-grid">
+                <div className="field">
+                  <label htmlFor="prod_nom">
+                    Nom du produit <span className="required-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="prod_nom"
+                    required
+                    autoFocus
+                    value={newProduct.nom}
+                    onChange={(e) => setNewProduct((p) => ({ ...p, nom: e.target.value }))}
+                    placeholder="Ex: Miel de lavande"
+                    className="form-input"
+                  />
+                  {formFieldError('nom')}
+                </div>
+
+                <div className="field">
+                  <label htmlFor="prod_unite">
+                    Format / Unité <span className="required-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="prod_unite"
+                    required
+                    value={newProduct.unite}
+                    onChange={(e) => setNewProduct((p) => ({ ...p, unite: e.target.value }))}
+                    placeholder="Ex: Pot 500 g"
+                    className="form-input"
+                  />
+                  {formFieldError('unite')}
+                </div>
+
+                <div className="field">
+                  <label htmlFor="prod_prix">
+                    Prix unitaire (MAD) <span className="required-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="prod_prix"
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    required
+                    value={newProduct.prix_unitaire}
+                    onChange={(e) => setNewProduct((p) => ({ ...p, prix_unitaire: e.target.value }))}
+                    placeholder="Ex: 145.00"
+                    className="form-input"
+                  />
+                  {formFieldError('prix_unitaire')}
+                </div>
+
+                <div className="field">
+                  <label htmlFor="prod_stock">
+                    Stock initial <span className="required-mark" aria-hidden="true">*</span>
+                  </label>
+                  <input
+                    id="prod_stock"
+                    type="number"
+                    min="0"
+                    required
+                    value={newProduct.stock}
+                    onChange={(e) => setNewProduct((p) => ({ ...p, stock: e.target.value }))}
+                    className="form-input"
+                  />
+                  {formFieldError('stock')}
+                </div>
+
+                <div className="field event-field-wide">
+                  <label htmlFor="prod_ref">
+                    Référence <span className="field-optional">(facultatif — générée automatiquement si vide)</span>
+                  </label>
+                  <input
+                    id="prod_ref"
+                    value={newProduct.reference}
+                    onChange={(e) => setNewProduct((p) => ({ ...p, reference: e.target.value }))}
+                    placeholder="Ex: PRD-010"
+                    className="form-input"
+                  />
+                  {formFieldError('reference')}
+                </div>
+
+                <div className="field event-field-wide">
+                  <label htmlFor="prod_desc">
+                    Description <span className="field-optional">(facultatif)</span>
+                  </label>
+                  <textarea
+                    id="prod_desc"
+                    rows="3"
+                    value={newProduct.description}
+                    onChange={(e) => setNewProduct((p) => ({ ...p, description: e.target.value }))}
+                    placeholder="Origine, notes aromatiques, usage..."
+                    className="form-input form-textarea"
+                  />
+                  {formFieldError('description')}
+                </div>
+              </div>
+
+              <div className="form-actions">
+                <button
+                  type="button"
+                  disabled={creating}
+                  onClick={() => setIsAddOpen(false)}
+                  className="button-secondary"
+                >
+                  Annuler
+                </button>
+                <button type="submit" disabled={creating} className="button-primary">
+                  {creating ? 'Ajout en cours...' : 'Ajouter le produit'}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
     </div>
   )
 }

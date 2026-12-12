@@ -55,14 +55,20 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/commandes-client', [CommandeClientController::class, 'index']);
         Route::post('/commandes-client', [CommandeClientController::class, 'store']);
         Route::get('/commandes-client/{commandeClient}', [CommandeClientController::class, 'show']);
+    });
+
+    // Admin : mise à jour du statut des commandes reçues (T11)
+    Route::middleware('role:ADMIN')->group(function () {
         Route::patch('/commandes-client/{commandeClient}/statut', [CommandeClientController::class, 'updateStatut']);
     });
 
-    // Admin & Fournisseur : consultation des stocks ; Admin : mise à jour
+    // Admin & Fournisseur : consultation des stocks ; Admin : mise à jour + ajout/suppression produits
     Route::middleware('role:ADMIN,FOURNISSEUR')->group(function () {
         Route::get('/stocks', [StockController::class, 'index']);
     });
     Route::middleware('role:ADMIN')->group(function () {
+        Route::post('/produits', [ProduitController::class, 'store']);
+        Route::delete('/produits/{produit}', [ProduitController::class, 'destroy']);
         Route::patch('/stocks/{produit}', [StockController::class, 'update']);
     });
 });

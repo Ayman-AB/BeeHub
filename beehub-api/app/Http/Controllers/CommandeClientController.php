@@ -37,12 +37,22 @@ class CommandeClientController extends Controller
 
         $page = $query->paginate(15);
 
+        $rawCounts = CommandeClient::query()
+            ->selectRaw('statut, COUNT(*) as aggregate')
+            ->groupBy('statut')
+            ->pluck('aggregate', 'statut');
+
+        $counts = collect(StatutCommandeClient::cases())
+            ->mapWithKeys(fn (StatutCommandeClient $s) => [$s->value => (int) ($rawCounts[$s->value] ?? 0)])
+            ->all();
+
         return response()->json([
             'data' => $page->getCollection()->map(fn (CommandeClient $commande) => $this->format($commande))->values(),
             'meta' => [
                 'page' => $page->currentPage(),
                 'last_page' => $page->lastPage(),
                 'total' => $page->total(),
+                'counts' => $counts,
             ],
         ]);
     }
@@ -62,7 +72,12 @@ class CommandeClientController extends Controller
             'client_ville' => 'nullable|string|max:100',
             'notes' => 'nullable|string|max:2000',
             'lignes' => 'required|array|min:1',
-            'lignes.*.produit_id' => 'required|integer|distinct|exists:produits,id',
+            'lignes.*.produit_id' => [
+                'required',
+                'integer',
+                'distinct',
+                Rule::exists('produits', 'id')->whereNull('deleted_at'),
+            ],
             'lignes.*.quantite' => 'required|integer|min:1|max:10000',
         ], $this->validationMessages());
 
