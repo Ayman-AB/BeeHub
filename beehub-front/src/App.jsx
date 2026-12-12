@@ -8,6 +8,8 @@ import EmployeForm from './pages/EmployeForm'
 import Calendrier from './pages/Calendrier'
 import EvenementForm from './pages/EvenementForm'
 import MonProfil from './pages/MonProfil'
+import MesDemandesConge from './pages/MesDemandesConge'
+import DemandesCongeAdmin from './pages/DemandesCongeAdmin'
 
 // Après connexion, chaque rôle arrive sur "son" écran (US01 - CA1)
 function Home() {
@@ -36,6 +38,8 @@ export default function App() {
         <Route path="/employes/new" element={<ProtectedRoute roles={['ADMIN']}><EmployeForm /></ProtectedRoute>} />
         <Route path="/employes/:id/edit" element={<ProtectedRoute roles={['ADMIN']}><EmployeForm /></ProtectedRoute>} />
         <Route path="/mon-profil" element={<ProtectedRoute roles={['EMPLOYE']}><MonProfil /></ProtectedRoute>} />
+        <Route path="/mes-conges" element={<ProtectedRoute roles={['EMPLOYE']}><MesDemandesConge /></ProtectedRoute>} />
+        <Route path="/demandes-conge" element={<ProtectedRoute roles={['ADMIN']}><DemandesCongeAdmin /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

@@ -29,6 +29,11 @@ export default function Layout() {
                 <span>Employés</span>
               </NavLink>
             )}
+            {user.role === 'ADMIN' && (
+              <NavLink to="/demandes-conge" className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}>
+                <span>Demandes de congé</span>
+              </NavLink>
+            )}
             {(user.role === 'ADMIN' || user.role === 'EMPLOYE') && (
               <NavLink to="/calendrier" className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}>
                 <span>Calendrier</span>
@@ -37,6 +42,11 @@ export default function Layout() {
             {user.role === 'EMPLOYE' && (
               <NavLink to="/mon-profil" className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}>
                 <span>Mon profil</span>
+              </NavLink>
+            )}
+            {user.role === 'EMPLOYE' && (
+              <NavLink to="/mes-conges" className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}>
+                <span>Mes congés</span>
               </NavLink>
             )}
             {user.role === 'FOURNISSEUR' && (

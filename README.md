@@ -31,6 +31,10 @@ Comptes de test (mot de passe `password123`) : admin@beehub.ma, samir@beehub.ma,
 | POST | /api/evenements | ADMIN | ajoute un événement ou jour férié |
 | PUT/PATCH | /api/evenements/{id} | ADMIN | modifie une entrée du calendrier |
 | DELETE | /api/evenements/{id} | ADMIN | supprime une entrée du calendrier |
+| POST | /api/demandes-conge | EMPLOYE | soumet une demande de congé |
+| GET | /api/demandes-conge | EMPLOYE | liste ses propres demandes |
+| GET | /api/demandes-conge | ADMIN | liste les demandes de tous les employés |
+| PATCH | /api/demandes-conge/{id} | ADMIN | accepte (`ACCEPTEE`) ou refuse (`REFUSEE`) une demande en attente |
 
 Header sur les routes protégées : `Authorization: Bearer <jeton>`
 
@@ -39,6 +43,10 @@ Les jours fériés marocains sont saisis manuellement par un administrateur. Les
 Pour créer une entrée, `titre`, `type`, `date_debut` et `date_fin` sont obligatoires. La description est facultative. Les dates utilisent le format `YYYY-MM-DD`; les erreurs de titre et de date sont renvoyées avec un message explicite en français.
 
 Pour créer une fiche employé, `nom`, `prenom`, `email`, `password`, `matricule`, `poste`, `telephone` et `date_embauche` sont obligatoires. Les erreurs de validation sont renvoyées avec un message explicite en français.
+
+Une demande de congé requiert `date_debut`, `date_fin` et `motif`. La fin ne peut pas précéder le début; toute nouvelle demande reçoit automatiquement le statut `EN_ATTENTE`. Les employés consultent uniquement leurs propres demandes, tandis que les administrateurs voient la liste complète.
+
+Seul un administrateur peut décider d’une demande. Une demande déjà acceptée ou refusée ne peut plus être modifiée (409).
 
 ## Test rapide
 ```bash

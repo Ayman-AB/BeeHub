@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DemandeCongeController;
 use App\Http\Controllers\EvenementController;
 use App\Http\Controllers\EmployeController;
 use Illuminate\Support\Facades\Route;
@@ -21,6 +22,18 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/evenements/{evenement}', [EvenementController::class, 'update']);
         Route::patch('/evenements/{evenement}', [EvenementController::class, 'update']);
         Route::delete('/evenements/{evenement}', [EvenementController::class, 'destroy']);
+    });
+
+    Route::middleware('role:ADMIN,EMPLOYE')->group(function () {
+        Route::get('/demandes-conge', [DemandeCongeController::class, 'index']);
+    });
+
+    Route::middleware('role:EMPLOYE')->group(function () {
+        Route::post('/demandes-conge', [DemandeCongeController::class, 'store']);
+    });
+
+    Route::middleware('role:ADMIN')->group(function () {
+        Route::patch('/demandes-conge/{demandeConge}', [DemandeCongeController::class, 'decide']);
     });
 
     // Employé : ses propres infos (doit être déclaré avant la resource)
