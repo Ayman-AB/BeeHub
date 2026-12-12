@@ -26,5 +26,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'fournisseur@beehub.ma', 'password' => 'password123', 'role' => Role::FOURNISSEUR,
         ]);
         $f->fournisseur()->create(['raison_sociale' => 'Cire & Pots SARL', 'telephone' => '0611111111', 'adresse' => 'Agadir']);
+
+        $this->call(ProduitSeeder::class);
     }
 }

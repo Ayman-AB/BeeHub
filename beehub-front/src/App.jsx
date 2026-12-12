@@ -10,6 +10,10 @@ import EvenementForm from './pages/EvenementForm'
 import MonProfil from './pages/MonProfil'
 import MesDemandesConge from './pages/MesDemandesConge'
 import DemandesCongeAdmin from './pages/DemandesCongeAdmin'
+import CommandesClient from './pages/CommandesClient'
+import CommandeClientForm from './pages/CommandeClientForm'
+import StockProduits from './pages/StockProduits'
+import Catalogue from './pages/Catalogue'
 
 // Après connexion, chaque rôle arrive sur "son" écran (US01 - CA1)
 function Home() {
@@ -29,6 +33,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/catalogue" element={<Catalogue />} />
       <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
         <Route path="/" element={<Home />} />
         <Route path="/calendrier" element={<ProtectedRoute roles={['ADMIN', 'EMPLOYE']}><Calendrier /></ProtectedRoute>} />
@@ -40,6 +45,9 @@ export default function App() {
         <Route path="/mon-profil" element={<ProtectedRoute roles={['EMPLOYE']}><MonProfil /></ProtectedRoute>} />
         <Route path="/mes-conges" element={<ProtectedRoute roles={['EMPLOYE']}><MesDemandesConge /></ProtectedRoute>} />
         <Route path="/demandes-conge" element={<ProtectedRoute roles={['ADMIN']}><DemandesCongeAdmin /></ProtectedRoute>} />
+        <Route path="/commandes-client" element={<ProtectedRoute roles={['ADMIN', 'EMPLOYE']}><CommandesClient /></ProtectedRoute>} />
+        <Route path="/commandes-client/nouvelle" element={<ProtectedRoute roles={['ADMIN', 'EMPLOYE']}><CommandeClientForm /></ProtectedRoute>} />
+        <Route path="/stocks" element={<ProtectedRoute roles={['ADMIN', 'FOURNISSEUR']}><StockProduits /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

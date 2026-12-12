@@ -57,7 +57,11 @@ export default function Login() {
               {busy ? 'Connexion en cours' : 'Se connecter'}
             </button>
           </div>
-          <p className="login-footnote">Besoin d'aide ? Contactez l'administrateur de votre organisation.</p>
+          <p className="login-footnote">
+            <Link to="/catalogue" className="button-link">Consulter le catalogue produits</Link>
+            <br />
+            Besoin d'aide ? Contactez l'administrateur de votre organisation.
+          </p>
         </form>
       </main>
       <footer className="login-footer">BeeHub - Gestion des équipes</footer>

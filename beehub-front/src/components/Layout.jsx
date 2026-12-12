@@ -39,6 +39,16 @@ export default function Layout() {
                 <span>Calendrier</span>
               </NavLink>
             )}
+            {(user.role === 'ADMIN' || user.role === 'EMPLOYE') && (
+              <NavLink to="/commandes-client" className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}>
+                <span>Commandes client</span>
+              </NavLink>
+            )}
+            {(user.role === 'ADMIN' || user.role === 'FOURNISSEUR') && (
+              <NavLink to="/stocks" className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}>
+                <span>Stock produits</span>
+              </NavLink>
+            )}
             {user.role === 'EMPLOYE' && (
               <NavLink to="/mon-profil" className={({ isActive }) => `nav-link${isActive ? ' is-active' : ''}`}>
                 <span>Mon profil</span>
