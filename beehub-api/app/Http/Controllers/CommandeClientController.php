@@ -17,6 +17,7 @@ class CommandeClientController extends Controller
     {
         $query = CommandeClient::query()
             ->with(['lignes', 'user'])
+            ->orderByRaw('CASE WHEN statut = ? THEN 0 ELSE 1 END', [StatutCommandeClient::EN_ATTENTE->value])
             ->orderByDesc('created_at')
             ->orderByDesc('id');
 

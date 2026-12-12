@@ -279,6 +279,16 @@
   font-weight: 600;
 }
 
+.order-client-cell {
+  min-width: 230px;
+  white-space: normal;
+}
+
+.order-client-address {
+  max-width: 300px;
+  overflow-wrap: anywhere;
+}
+
 .order-status {
   display: inline-flex;
   align-items: center;

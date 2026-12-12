@@ -131,16 +131,25 @@ class CommandeClientTest extends TestCase
 
         $orderId = $created->json('id');
 
+        $produit->update(['prix_unitaire' => 999.00]);
+
         $this->actingAs($admin, 'sanctum')
             ->getJson('/api/commandes-client?search=Karim')
             ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $orderId);
+            ->assertJsonPath('data.0.id', $orderId)
+            ->assertJsonPath('data.0.client_nom', 'Karim Tazi')
+            ->assertJsonPath('data.0.client_telephone', '0699887766')
+            ->assertJsonPath('data.0.client_adresse', 'Quartier Gueliz')
+            ->assertJsonPath('data.0.total', 480)
+            ->assertJsonPath('data.0.statut', StatutCommandeClient::EN_ATTENTE->value);
 
         $this->actingAs($admin, 'sanctum')
             ->getJson("/api/commandes-client/{$orderId}")
             ->assertOk()
-            ->assertJsonPath('reference', $created->json('reference'));
+            ->assertJsonPath('reference', $created->json('reference'))
+            ->assertJsonPath('lignes.0.quantite', 2)
+            ->assertJsonPath('lignes.0.prix_unitaire', 240);
 
         $this->actingAs($admin, 'sanctum')
             ->patchJson("/api/commandes-client/{$orderId}/statut", [
@@ -148,6 +157,47 @@ class CommandeClientTest extends TestCase
             ])
             ->assertOk()
             ->assertJsonPath('statut', StatutCommandeClient::CONFIRMEE->value);
+    }
+
+    public function test_new_orders_are_first_and_status_filter_returns_only_matching_orders(): void
+    {
+        $produit = $this->createProduit('PRD-001', 'Miel de jujubier', 240.00, true);
+        $employee = $this->createUser(Role::EMPLOYE, 'employe@example.test');
+        $admin = $this->createUser(Role::ADMIN, 'admin@example.test');
+
+        $this->actingAs($employee, 'sanctum')->postJson('/api/commandes-client', [
+            'client_nom' => 'Client confirmé',
+            'client_telephone' => '0600000001',
+            'client_adresse' => 'Rue 1',
+            'lignes' => [['produit_id' => $produit->id, 'quantite' => 1]],
+        ])->assertCreated();
+
+        $newOrder = $this->postJson('/api/commandes-client', [
+            'client_nom' => 'Nouveau client',
+            'client_telephone' => '0600000002',
+            'client_adresse' => 'Rue 2',
+            'lignes' => [['produit_id' => $produit->id, 'quantite' => 2]],
+        ])->assertCreated();
+
+        $allOrders = $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/commandes-client')
+            ->assertOk()
+            ->assertJsonCount(2, 'data');
+
+        $this->assertSame($newOrder->json('id'), $allOrders->json('data.0.id'));
+
+        $this->getJson('/api/commandes-client?statut=EN_ATTENTE')
+            ->assertOk()
+            ->assertJsonCount(2, 'data');
+
+        $this->patchJson("/api/commandes-client/{$newOrder->json('id')}/statut", [
+            'statut' => StatutCommandeClient::CONFIRMEE->value,
+        ])->assertOk();
+
+        $this->getJson('/api/commandes-client?statut=CONFIRMEE')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $newOrder->json('id'));
     }
 
     public function test_supplier_and_guests_cannot_access_client_orders(): void
